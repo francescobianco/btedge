@@ -58,7 +58,7 @@ class Dispatcher:
         wanted = read_mode(mode_file) if mode_file else "on"
         if wanted != "on":
             self.apply(wanted)
-            log.info("Bluetooth %s (%s): change it from the panel or with `btedge bluetooth on`", self.mode, mode_file)
+            log.info("Bluetooth %s (%s): change it from the panel or with `btedge on`", self.mode, mode_file)
         registry.set_bluetooth(self.mode)
 
     def start(self):

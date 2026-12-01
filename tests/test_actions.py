@@ -252,6 +252,20 @@ class BluetoothSwitchTest(unittest.TestCase):
         self.dispatcher.follow_file()
         self.assertEqual((self.backend.mode, read_mode(self.file)), ("on", "on"))
 
+    def test_short_commands_are_the_bluetooth_switch(self):
+        from btedge.__main__ import main as btedge_main
+        self.cli()  # sets self.file and the dispatcher's mode file
+        state = self.edge.identity.state_dir
+        env = {"BTEDGE_STATE_DIR": state, "BTEDGE_MESH_OWNER": owner()[0], "BTEDGE_PORT": "1"}
+        config = os.path.join(self.tmp.name, "config.json")
+        for argv, mode in ((["release"], "released"), (["on"], "on"),
+                           (["bluetooth", "release"], "released"), (["status"], "released")):
+            out = io.StringIO()
+            with unittest.mock.patch.dict(os.environ, env), contextlib.redirect_stdout(out):
+                btedge_main(argv + ["-c", config])
+            self.assertEqual(read_mode(self.file), mode, argv)
+            self.assertIn(mode + ":", out.getvalue())
+
 
 if __name__ == "__main__":
     unittest.main()

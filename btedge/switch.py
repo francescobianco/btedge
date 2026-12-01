@@ -1,4 +1,5 @@
-"""`btedge bluetooth [status|on|release|off]`: the node's Bluetooth mode, from its host.
+"""`btedge bluetooth [status|on|release|off]`, or just `btedge release|on|off|status`:
+the node's Bluetooth mode, from its host.
 
     on       btedge scans, advertises its beacon and keeps devices connected
     release  btedge keeps its hands off the adapter, which stays powered for the host:
@@ -7,7 +8,8 @@
 
 The same switch is in the panel. The mode is a file in the node's state directory that
 the running node watches, so this needs no login, works within a second and, with the
-node stopped, decides how it starts. Run it as the user of the service (sudo on Linux).
+node stopped, decides how it starts. Run it as the user of the service: on Linux the
+`btedge` command put by the installer asks sudo by itself.
 """
 import argparse
 import os

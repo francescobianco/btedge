@@ -1,4 +1,5 @@
-"""Entry point: btedge [--config FILE] [--fake] | btedge enroll TARGET | btedge bluetooth [MODE]"""
+"""Entry point: btedge [--config FILE] [--fake] | btedge enroll TARGET | btedge bluetooth [MODE]
+| btedge release|on|off|status (short for btedge bluetooth MODE)"""
 import argparse
 import logging
 import os
@@ -19,16 +20,30 @@ from .web import Panel
 
 log = logging.getLogger("btedge")
 
+# btedge release|on|off|status = btedge bluetooth release|on|off|status
+SHORTCUTS = ("release", "on", "off", "status")
+COMMANDS = """commands:
+  btedge release           leave the Bluetooth adapter to the host (powered, btedge hands off)
+  btedge on                btedge takes the adapter back
+  btedge off               switch the radio off
+  btedge status            the node's Bluetooth mode
+  btedge bluetooth [MODE]  the same, long form (btedge bluetooth --help)
+  btedge enroll TARGET     admit a node into the mesh (btedge enroll --help)
+
+With no command: run the node (as the service does). On Linux the Bluetooth commands
+need the user of the service: the installed `btedge` asks sudo by itself."""
+
 
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
     if argv[:1] == ["enroll"]:
         from .enroll import main as enroll
         return enroll(argv[1:])
-    if argv[:1] == ["bluetooth"]:
+    if argv[:1] == ["bluetooth"] or argv[:1] and argv[0] in SHORTCUTS:
         from .switch import main as switch
-        return switch(argv[1:])
-    parser = argparse.ArgumentParser(prog="btedge", description="Bluetooth edge mesh node")
+        return switch(argv[1:] if argv[0] == "bluetooth" else argv)
+    parser = argparse.ArgumentParser(prog="btedge", description="Bluetooth edge mesh node",
+                                     epilog=COMMANDS, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("-c", "--config", help="JSON config file (default: %s if present)" % config.DEFAULT_PATH)
     parser.add_argument("--fake", action="store_true", help="simulate Bluetooth devices")
     parser.add_argument("--port", type=int, help="override the HTTP port")

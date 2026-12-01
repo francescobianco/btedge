@@ -167,14 +167,19 @@ con la dicitura "BT rilasciato" / "BT spento". Il comando viaggia nella mesh com
 azioni, quindi funziona da qualsiasi pannello, anche dal nodo di controllo verso un nodo
 dietro NAT.
 
-Le stesse cose si fanno **dall'host**, con il comando `btedge` messo dall'installer:
+Le stesse cose si fanno **dall'host**, con il comando `btedge` messo dall'installer
+(`btedge --help` li elenca):
 
 ```sh
-sudo btedge bluetooth release   # lascia la radio all'host
-sudo btedge bluetooth on        # btedge se la riprende
-sudo btedge bluetooth off       # spegne la radio
-sudo btedge bluetooth           # stato
+btedge release   # lascia la radio all'host: per sviluppo, OTA, altri programmi
+btedge on        # btedge se la riprende
+btedge off       # spegne la radio
+btedge status    # stato
 ```
+
+Su Linux la modalità è un file del servizio (root): il comando installato chiede `sudo` da
+solo. `btedge bluetooth release|on|off` è la forma lunga, equivalente. **Non serve fermare il
+servizio** per lasciare la radio a un altro programma.
 
 La modalità è il file `<state_dir>/bluetooth_mode`, che il nodo tiene d'occhio: il comando
 ha effetto entro un secondo, senza login né riavvio, e la scelta sopravvive ai riavvii
